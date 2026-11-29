@@ -2051,8 +2051,15 @@ if show_refresh_splash and len(logos) >= 4:
         unsafe_allow_html=True,
     )
 
-if show_refresh_splash:
-    _disc_delay = "5.25s" if len(logos) >= 4 else "0.2s"
+st.session_state.setdefault("disclaimer_dismissed", False)
+if not st.session_state["disclaimer_dismissed"]:
+    _disc_delay = "5.25s" if (show_refresh_splash and len(logos) >= 4) else "0s"
+    _unsika_sil = logos[2] if len(logos) >= 3 else ""
+    _sil_html = (
+        f'<img src="{_unsika_sil}" class="ai-disclaimer-silhouette" alt="">'
+        if _unsika_sil
+        else ""
+    )
     st.markdown(
         f"""
 <style>
@@ -2070,85 +2077,52 @@ if show_refresh_splash:
     0%, 100% {{ box-shadow: 0 0 0 0 rgba(0, 223, 154, 0.45); }}
     50% {{ box-shadow: 0 0 0 8px rgba(0, 223, 154, 0); }}
 }}
-.ai-disclaimer-checkbox {{
-    display: none !important;
-}}
-.ai-disclaimer-overlay {{
-    position: fixed;
-    inset: 0;
-    z-index: 99998;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.25rem;
-    background: rgba(4, 13, 18, 0.82);
-    backdrop-filter: blur(10px);
+.st-key-disclaimer_backdrop {{
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99998 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 1.25rem !important;
+    background: rgba(4, 13, 18, 0.82) !important;
+    backdrop-filter: blur(10px) !important;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    animation: aiDisclaimerFadeIn 0.5s ease-out {_disc_delay} forwards;
-    transition: opacity 0.35s ease, visibility 0.35s ease;
+    animation: aiDisclaimerFadeIn 0.45s ease-out {_disc_delay} forwards;
 }}
-.ai-disclaimer-checkbox:checked ~ .ai-disclaimer-overlay {{
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-    animation: none !important;
-}}
-.ai-disclaimer-card {{
-    position: relative;
-    width: min(100%, 560px);
-    background: linear-gradient(145deg, #071820 0%, #0d2733 55%, #071921 100%);
-    border: 1px solid rgba(0, 223, 154, 0.45);
-    border-radius: 22px;
-    padding: 2rem 1.85rem 1.75rem;
-    color: #e2e8f0;
-    box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.88), 0 0 40px rgba(0, 223, 154, 0.14);
+.st-key-disclaimer_modal_card {{
+    position: relative !important;
+    overflow: hidden !important;
+    width: min(100%, 560px) !important;
+    background: linear-gradient(145deg, #071820 0%, #0d2733 55%, #071921 100%) !important;
+    border: 1px solid rgba(0, 223, 154, 0.45) !important;
+    border-radius: 22px !important;
+    padding: 2rem 1.85rem 1.6rem !important;
+    color: #e2e8f0 !important;
+    box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.88), 0 0 40px rgba(0, 223, 154, 0.14) !important;
     opacity: 0;
-    animation: aiDisclaimerCardPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) {_disc_delay} forwards;
+    animation: aiDisclaimerCardPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) {_disc_delay} forwards;
 }}
-.ai-disclaimer-x {{
+.ai-disclaimer-silhouette {{
     position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #cbd5e1;
-    font-size: 1.35rem;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
+    right: -72px;
+    bottom: -58px;
+    width: 240px;
+    height: auto;
+    opacity: 0.11;
+    filter: grayscale(100%) brightness(1.85) contrast(1.1);
+    pointer-events: none;
     user-select: none;
+    z-index: 0;
 }}
-.ai-disclaimer-x:hover {{
-    background: rgba(239, 68, 68, 0.22);
-    border-color: rgba(239, 68, 68, 0.55);
-    color: #ffffff;
-    transform: rotate(90deg);
-}}
-.ai-disclaimer-badge {{
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 13px;
-    border-radius: 999px;
-    background: rgba(245, 158, 11, 0.14);
-    border: 1px solid rgba(245, 158, 11, 0.42);
-    color: #fbbf24;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 0.9rem;
+.ai-disclaimer-body {{
+    position: relative;
+    z-index: 1;
 }}
 .ai-disclaimer-title {{
-    font-size: clamp(1.25rem, 2.8vw, 1.5rem);
+    font-size: clamp(1.25rem, 2.8vw, 1.52rem);
     font-weight: 800;
     color: #ffffff;
     line-height: 1.25;
@@ -2174,7 +2148,7 @@ if show_refresh_splash:
     animation: aiPulseAge 2.4s infinite;
 }}
 .ai-disclaimer-list {{
-    margin: 0 0 1.35rem 0;
+    margin: 0 0 1.2rem 0;
     padding: 0;
     list-style: none;
     display: flex;
@@ -2199,33 +2173,36 @@ if show_refresh_splash:
     background: #00df9a;
     box-shadow: 0 0 8px rgba(0, 223, 154, 0.7);
 }}
-.ai-disclaimer-btn {{
-    display: block;
-    width: 100%;
-    text-align: center;
-    padding: 0.78rem 1.25rem;
-    border-radius: 12px;
-    background: linear-gradient(90deg, #00df9a 0%, #0ea5e9 100%);
-    color: #04131a;
-    font-weight: 800;
-    font-size: 0.94rem;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    box-shadow: 0 10px 24px -6px rgba(0, 223, 154, 0.45);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-    user-select: none;
+.st-key-close_disclaimer_btn {{
+    position: relative !important;
+    z-index: 2 !important;
 }}
-.ai-disclaimer-btn:hover {{
-    transform: translateY(-2px);
-    box-shadow: 0 14px 28px -6px rgba(0, 223, 154, 0.6);
+.st-key-close_disclaimer_btn button {{
+    background: linear-gradient(90deg, #00df9a 0%, #0ea5e9 100%) !important;
+    color: #04131a !important;
+    border: none !important;
+    border-radius: 12px !important;
+    font-weight: 800 !important;
+    font-size: 0.94rem !important;
+    padding: 0.7rem 1.25rem !important;
+    box-shadow: 0 10px 24px -6px rgba(0, 223, 154, 0.45) !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}}
+.st-key-close_disclaimer_btn button:hover {{
+    transform: translateY(-2px) !important;
+    box-shadow: 0 14px 28px -6px rgba(0, 223, 154, 0.6) !important;
 }}
 </style>
-<input type="checkbox" id="ai-disclaimer-close-toggle" class="ai-disclaimer-checkbox" />
-<div class="ai-disclaimer-overlay">
-<div class="ai-disclaimer-card" role="dialog" aria-modal="true" aria-labelledby="ai-disc-title">
-<label for="ai-disclaimer-close-toggle" class="ai-disclaimer-x" title="Close">&times;</label>
-<div class="ai-disclaimer-badge"><span class="ai-scanner-dot"></span><span>{tr("DISCLAIMER PENELITIAN • ALAT BANTU SKRINING")}</span></div>
-<div id="ai-disc-title" class="ai-disclaimer-title">{tr("Alat Bantu Deteksi Dini Disgrafia & Disleksia")}</div>
+        """,
+        unsafe_allow_html=True,
+    )
+    with st.container(key="disclaimer_backdrop"):
+        with st.container(key="disclaimer_modal_card"):
+            st.markdown(
+                f"""
+{_sil_html}
+<div class="ai-disclaimer-body">
+<div class="ai-disclaimer-title">{tr("Alat Bantu Deteksi Dini Disgrafia & Disleksia")}</div>
 <div class="ai-disclaimer-sub">{tr("Berbasis Indikator Tulisan Tangan (EfficientNet-B0 & OpenCV)")}</div>
 <div class="ai-age-pill">{tr("Khusus Anak Usia 4 – 7 Tahun")}</div>
 <ul class="ai-disclaimer-list">
@@ -2233,12 +2210,18 @@ if show_refresh_splash:
 <li>{tr("Model dioptimalkan dan dievaluasi untuk karakteristik tulisan tangan anak pada rentang usia 4–7 tahun.")}</li>
 <li>{tr("Hasil prediksi dan tingkat keyakinan (confidence) tetap perlu dikonsultasikan dengan psikolog, terapis okupasi, atau tenaga profesional terkait.")}</li>
 </ul>
-<label for="ai-disclaimer-close-toggle" class="ai-disclaimer-btn">{tr("Saya Mengerti & Lanjutkan")}</label>
 </div>
-</div>
-        """,
-        unsafe_allow_html=True,
-    )
+                """,
+                unsafe_allow_html=True,
+            )
+            if st.button(
+                tr("Saya Mengerti & Lanjutkan"),
+                key="close_disclaimer_btn",
+                type="primary",
+                use_container_width=True,
+            ):
+                st.session_state["disclaimer_dismissed"] = True
+                st.rerun()
 
 logo_tags = "".join(
     f'<img src="{logo}" alt="Logo mitra {index}" '
