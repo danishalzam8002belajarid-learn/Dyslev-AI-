@@ -2475,28 +2475,35 @@ if (
     st.stop()
 
 def render_fullscreen_model_animation(seq_id: int) -> None:
-    """Animasi full-screen native HTML/CSS: bagan pipeline memanjang ke bawah dengan auto-scroll + aliran pipa, lalu reveal Created By Anova Outlier 4."""
+    """Animasi full-screen native HTML/CSS: bagan pipeline auto-scroll penuh ke bawah + aliran pipa,
+    tap-to-skip mulai detik ke-3 yang tetap menampilkan Created By Anova Outlier 4 sebelum masuk halaman."""
     st.markdown(
         f"""
 <style>
 @keyframes msaOverlayStage_{seq_id} {{
     0% {{ opacity: 0; visibility: visible; }}
-    5% {{ opacity: 1; visibility: visible; }}
-    92% {{ opacity: 1; visibility: visible; }}
+    4% {{ opacity: 1; visibility: visible; }}
+    94% {{ opacity: 1; visibility: visible; }}
+    100% {{ opacity: 0; visibility: hidden; pointer-events: none; }}
+}}
+@keyframes msaSkipOverlay_{seq_id} {{
+    0% {{ opacity: 1; visibility: visible; pointer-events: none; }}
+    84% {{ opacity: 1; visibility: visible; pointer-events: none; }}
     100% {{ opacity: 0; visibility: hidden; pointer-events: none; }}
 }}
 @keyframes msaPipelineStage_{seq_id} {{
     0% {{ opacity: 0; transform: scale(0.96); }}
-    6% {{ opacity: 1; transform: scale(1); }}
-    68% {{ opacity: 1; transform: scale(1); }}
-    75% {{ opacity: 0; transform: scale(0.97) translateY(-16px); }}
+    5% {{ opacity: 1; transform: scale(1); }}
+    73% {{ opacity: 1; transform: scale(1); }}
+    78% {{ opacity: 0; transform: scale(0.97) translateY(-16px); }}
     100% {{ opacity: 0; visibility: hidden; }}
 }}
 @keyframes msaAutoScroll_{seq_id} {{
-    0%, 10% {{ transform: translateY(0px); }}
-    32% {{ transform: translateY(-110px); }}
-    56% {{ transform: translateY(-235px); }}
-    76%, 100% {{ transform: translateY(-320px); }}
+    0%, 7% {{ transform: translateY(0px); }}
+    24% {{ transform: translateY(-135px); }}
+    44% {{ transform: translateY(-285px); }}
+    62% {{ transform: translateY(-430px); }}
+    75%, 100% {{ transform: translateY(-485px); }}
 }}
 @keyframes msaPipePulseDown {{
     0% {{ top: -28px; opacity: 0; }}
@@ -2521,25 +2528,50 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
 }}
 @keyframes msaBarFill_{seq_id} {{
     0% {{ width: 0%; }}
-    74% {{ width: 100%; }}
+    76% {{ width: 100%; }}
     100% {{ width: 100%; }}
 }}
+@keyframes msaTapHintShow_{seq_id} {{
+    0%, 22% {{ opacity: 0; transform: translateY(8px); pointer-events: none; }}
+    26% {{ opacity: 1; transform: translateY(0); pointer-events: auto; }}
+    72% {{ opacity: 1; transform: translateY(0); pointer-events: auto; }}
+    76%, 100% {{ opacity: 0; transform: translateY(4px); pointer-events: none; }}
+}}
+@keyframes msaTapPulse {{
+    0%, 100% {{ box-shadow: 0 0 0 0 rgba(0, 223, 154, 0.48); }}
+    50% {{ box-shadow: 0 0 0 9px rgba(0, 223, 154, 0); }}
+}}
 @keyframes msaCreditsStage_{seq_id} {{
-    0%, 73% {{ opacity: 0; transform: scale(0.92) translateY(18px); }}
-    80% {{ opacity: 1; transform: scale(1) translateY(0); }}
-    93% {{ opacity: 1; transform: scale(1.02) translateY(0); }}
+    0%, 76% {{ opacity: 0; transform: scale(0.92) translateY(18px); }}
+    82% {{ opacity: 1; transform: scale(1) translateY(0); }}
+    94% {{ opacity: 1; transform: scale(1.02) translateY(0); }}
+    100% {{ opacity: 0; transform: scale(1.04) translateY(-6px); }}
+}}
+@keyframes msaSkipCredits_{seq_id} {{
+    0% {{ opacity: 0; transform: scale(0.92) translateY(14px); }}
+    18% {{ opacity: 1; transform: scale(1) translateY(0); }}
+    82% {{ opacity: 1; transform: scale(1.02) translateY(0); }}
     100% {{ opacity: 0; transform: scale(1.04) translateY(-6px); }}
 }}
 @keyframes msaCreditDivider_{seq_id} {{
-    0%, 76% {{ width: 0; opacity: 0; }}
-    85% {{ width: 210px; opacity: 1; }}
-    100% {{ width: 210px; opacity: 1; }}
+    0%, 78% {{ width: 0; opacity: 0; }}
+    86% {{ width: 220px; opacity: 1; }}
+    100% {{ width: 220px; opacity: 1; }}
+}}
+@keyframes msaSkipDivider_{seq_id} {{
+    0% {{ width: 0; opacity: 0; }}
+    35% {{ width: 220px; opacity: 1; }}
+    100% {{ width: 220px; opacity: 1; }}
+}}
+.msa-skip-chk {{
+    display: none !important;
 }}
 .msa-fullscreen-overlay.seq-{seq_id} {{
     position: fixed;
     inset: 0;
     z-index: 99999;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 1.25rem;
@@ -2551,19 +2583,65 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
         #040d12;
     background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
     backdrop-filter: blur(14px);
-    pointer-events: none;
-    animation: msaOverlayStage_{seq_id} 9.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: msaOverlayStage_{seq_id} 13.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}}
+.msa-tap-cover {{
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    cursor: pointer;
+    opacity: 0;
+    animation: msaTapHintShow_{seq_id} 13.5s linear forwards;
 }}
 .msa-shell {{
     position: relative;
+    z-index: 2;
     width: min(680px, 95vw);
     background: linear-gradient(145deg, rgba(6, 20, 26, 0.95), rgba(10, 32, 42, 0.93));
     border: 1px solid rgba(0, 223, 154, 0.38);
     border-radius: 24px;
-    padding: 1.45rem 1.7rem 1.35rem;
+    padding: 1.4rem 1.7rem 1.25rem;
     box-shadow: 0 30px 70px rgba(0, 0, 0, 0.82), 0 0 42px rgba(0, 223, 154, 0.14);
     overflow: hidden;
-    animation: msaPipelineStage_{seq_id} 9.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: msaPipelineStage_{seq_id} 13.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}}
+.msa-tap-hint {{
+    position: relative;
+    z-index: 6;
+    margin-top: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 22px;
+    border-radius: 999px;
+    background: rgba(0, 223, 154, 0.2);
+    border: 1.5px solid rgba(0, 223, 154, 0.75);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    animation: msaTapHintShow_{seq_id} 13.5s linear forwards, msaTapPulse 1.9s ease-in-out 3s infinite;
+}}
+/* Saat user mengetuk untuk skip: bagan langsung hilang, lalu Created By Anova Outlier 4 tampil 2.4 detik sebelum masuk halaman */
+.msa-skip-chk:checked ~ .msa-fullscreen-overlay.seq-{seq_id} {{
+    animation: msaSkipOverlay_{seq_id} 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}}
+.msa-skip-chk:checked ~ .msa-fullscreen-overlay.seq-{seq_id} .msa-shell,
+.msa-skip-chk:checked ~ .msa-fullscreen-overlay.seq-{seq_id} .msa-tap-hint,
+.msa-skip-chk:checked ~ .msa-fullscreen-overlay.seq-{seq_id} .msa-tap-cover {{
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    animation: none !important;
+    transition: opacity 0.2s ease;
+}}
+.msa-skip-chk:checked ~ .msa-fullscreen-overlay.seq-{seq_id} .msa-credits-stage {{
+    animation: msaSkipCredits_{seq_id} 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}}
+.msa-skip-chk:checked ~ .msa-fullscreen-overlay.seq-{seq_id} .msa-credit-line {{
+    animation: msaSkipDivider_{seq_id} 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }}
 .msa-top {{
     display: flex;
@@ -2612,8 +2690,8 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 10px 0 48px;
-    animation: msaAutoScroll_{seq_id} 9.6s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+    padding: 10px 0 90px;
+    animation: msaAutoScroll_{seq_id} 13.5s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
 }}
 .msa-node {{
     position: relative;
@@ -2624,15 +2702,15 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     border: 1.5px solid rgba(148, 163, 184, 0.28);
     text-align: center;
 }}
-.msa-node.s1 {{ animation: msaNodeActivate 2.2s ease 0.2s forwards; }}
-.msa-node.s2 {{ animation: msaNodeActivate 2.2s ease 1.4s forwards; }}
+.msa-node.s1 {{ animation: msaNodeActivate 2.4s ease 0.2s forwards; }}
+.msa-node.s2 {{ animation: msaNodeActivate 2.4s ease 1.9s forwards; }}
 .msa-node.s4 {{
     background: linear-gradient(90deg, rgba(0, 223, 154, 0.14), rgba(14, 165, 233, 0.14));
-    animation: msaNodeActivate 2.2s ease 4.2s forwards;
+    animation: msaNodeActivate 2.4s ease 5.6s forwards;
 }}
 .msa-node.s5 {{
     background: linear-gradient(90deg, rgba(6, 78, 59, 0.55), rgba(7, 89, 133, 0.45));
-    animation: msaNodeActivate 2.2s ease 5.4s forwards;
+    animation: msaNodeActivate 2.4s ease 7.4s forwards;
 }}
 .msa-step-tag {{
     display: inline-block;
@@ -2653,7 +2731,6 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     color: #94a3b8;
     margin-top: 3px;
 }}
-/* Pipa vertikal dengan aliran paket data menyala */
 .msa-pipe-v {{
     position: relative;
     width: 6px;
@@ -2673,7 +2750,6 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     box-shadow: 0 0 12px #00df9a;
     animation: msaPipePulseDown 1.15s linear infinite;
 }}
-/* Pipa cabang T ke Dual Engine */
 .msa-fork-bar {{
     position: relative;
     width: 56%;
@@ -2719,8 +2795,8 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     border: 1.5px solid rgba(148, 163, 184, 0.28);
     text-align: center;
 }}
-.msa-branch.b1 {{ animation: msaNodeActivate 2.2s ease 2.6s forwards; }}
-.msa-branch.b2 {{ animation: msaNodeActivate 2.2s ease 3.0s forwards; }}
+.msa-branch.b1 {{ animation: msaNodeActivate 2.4s ease 3.6s forwards; }}
+.msa-branch.b2 {{ animation: msaNodeActivate 2.4s ease 4.1s forwards; }}
 .msa-progress-track {{
     width: 100%;
     height: 5px;
@@ -2735,12 +2811,12 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     border-radius: 999px;
     background: linear-gradient(90deg, #00df9a, #2dd4bf, #0ea5e9);
     box-shadow: 0 0 12px rgba(0, 223, 154, 0.7);
-    animation: msaBarFill_{seq_id} 9.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: msaBarFill_{seq_id} 13.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }}
-/* Dedicated post-animation Created By reveal */
 .msa-credits-stage {{
     position: absolute;
     inset: 0;
+    z-index: 4;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2748,7 +2824,7 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     text-align: center;
     padding: 2rem;
     pointer-events: none;
-    animation: msaCreditsStage_{seq_id} 9.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: msaCreditsStage_{seq_id} 13.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }}
 .msa-credit-kicker {{
     font-size: 0.88rem;
@@ -2775,7 +2851,7 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     background: linear-gradient(90deg, transparent, #00df9a, #38bdf8, transparent);
     box-shadow: 0 0 14px rgba(0, 223, 154, 0.8);
     margin: 0 auto 0.75rem;
-    animation: msaCreditDivider_{seq_id} 9.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: msaCreditDivider_{seq_id} 13.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }}
 .msa-credit-uni {{
     font-size: 0.84rem;
@@ -2785,7 +2861,9 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     color: #6ee7b7;
 }}
 </style>
+<input type="checkbox" id="msa-skip-toggle-{seq_id}" class="msa-skip-chk" />
 <div class="msa-fullscreen-overlay seq-{seq_id}">
+<label for="msa-skip-toggle-{seq_id}" class="msa-tap-cover" title="{tr('Ketuk untuk melanjutkan')}"></label>
 <div class="msa-shell">
 <div class="msa-top">
 <div class="msa-badge"><span class="msa-live-dot"></span><span>Model System Pipeline</span></div>
@@ -2843,6 +2921,7 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
 </div>
 <div class="msa-progress-track"><div class="msa-progress-fill"></div></div>
 </div>
+<label for="msa-skip-toggle-{seq_id}" class="msa-tap-hint">{tr("Ketuk layar untuk melanjutkan →")}</label>
 <div class="msa-credits-stage">
 <div class="msa-credit-kicker">Created By</div>
 <div class="msa-credit-team">Anova Outlier 4</div>
