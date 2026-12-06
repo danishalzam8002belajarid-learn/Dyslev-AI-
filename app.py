@@ -3558,7 +3558,6 @@ with st.container():
                 key="generate_multiple_processing",
             )
         scanner_placeholder = st.empty()
-        model_anim_placeholder = st.empty()
     batch_signature = (
         (
             tuple(
@@ -3591,16 +3590,6 @@ with st.container():
             keras_model = None
             scan_start_time = time.time()
             last_ui_update = [0.0]
-
-            _anim_file = os.path.join(APP_DIR, "model_system_animation.html")
-            if os.path.exists(_anim_file):
-                try:
-                    with open(_anim_file, "r", encoding="utf-8") as _af:
-                        _anim_html = _af.read()
-                    with model_anim_placeholder:
-                        components.html(_anim_html, height=690)
-                except Exception:
-                    pass
 
             if run_effnet and batch_mode == BATCH_FULL:
                 keras_model = load_keras_model()
@@ -4009,11 +3998,6 @@ with st.container():
                 force=True,
             )
 
-            _anim_elapsed = time.time() - scan_start_time
-            if _anim_elapsed < 9.5 and os.path.exists(os.path.join(APP_DIR, "model_system_animation.html")):
-                time.sleep(max(0.0, 9.5 - _anim_elapsed))
-            model_anim_placeholder.empty()
-
             st.session_state["batch_analysis_result"] = {
                 "signature": batch_signature,
                 "results": results,
@@ -4024,6 +4008,10 @@ with st.container():
                 "tiles": tiles,
                 "grid_png": None,
             }
+            if os.path.exists(os.path.join(APP_DIR, "model_system_animation.html")):
+                st.session_state["model_anim_playing"] = True
+                st.session_state["model_anim_start_ts"] = time.time()
+                st.rerun()
 
     def get_or_build_combined_grid_png(result_dict: dict[str, Any]) -> bytes | None:
         if result_dict.get("grid_png") is not None:
@@ -4062,6 +4050,34 @@ with st.container():
         return result_dict["grid_png"]
 
     batch_result = st.session_state.get("batch_analysis_result")
+    if (
+        batch_files
+        and batch_result
+        and batch_result["signature"] == batch_signature
+        and st.session_state.get("model_anim_playing", False)
+    ):
+        _anim_path = os.path.join(APP_DIR, "model_system_animation.html")
+        if os.path.exists(_anim_path):
+            _ac1, _ac2 = st.columns([4, 1])
+            with _ac1:
+                st.caption(tr("Memvisualisasikan alur pemrosesan Model System (EfficientNet-B0 + OpenCV)..."))
+            with _ac2:
+                if st.button(tr("Lewati Animasi →"), key="skip_model_sys_anim", use_container_width=True):
+                    st.session_state["model_anim_playing"] = False
+                    st.rerun()
+            with open(_anim_path, "r", encoding="utf-8") as _af:
+                components.html(_af.read(), height=700, scrolling=False)
+            if hasattr(st, "fragment"):
+                @st.fragment(run_every=1)
+                def _auto_finish_model_anim() -> None:
+                    if time.time() - st.session_state.get("model_anim_start_ts", 0.0) >= 10.0:
+                        st.session_state["model_anim_playing"] = False
+                        st.rerun(scope="app")
+                _auto_finish_model_anim()
+            st.stop()
+        else:
+            st.session_state["model_anim_playing"] = False
+
     if batch_files and batch_result and batch_result["signature"] == batch_signature:
         show_batch_comparison = len(batch_files) > 1
         hybrid_df = build_hybrid_conclusion_summary(
