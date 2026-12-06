@@ -13,6 +13,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import streamlit as st
+import streamlit.components.v1 as components
 import numpy as np
 from PIL import Image
 import cv2
@@ -2055,8 +2056,22 @@ st.session_state.setdefault("disclaimer_dismissed", False)
 if not st.session_state["disclaimer_dismissed"]:
     _disc_delay = "5.25s" if (show_refresh_splash and len(logos) >= 4) else "0s"
     _unsika_sil = logos[2] if len(logos) >= 3 else ""
-    _sil_html = (
-        f'<img src="{_unsika_sil}" class="ai-disclaimer-silhouette" alt="">'
+    _unsika_before_css = (
+        f"""
+.st-key-disclaimer_modal_card::before {{
+    content: "";
+    position: absolute;
+    right: -135px;
+    bottom: -105px;
+    width: 380px;
+    height: 380px;
+    background: url("{_unsika_sil}") center / contain no-repeat;
+    opacity: 0.14;
+    filter: grayscale(100%) brightness(1.9) contrast(1.15);
+    pointer-events: none;
+    z-index: 0;
+}}
+"""
         if _unsika_sil
         else ""
     )
@@ -2068,23 +2083,22 @@ if not st.session_state["disclaimer_dismissed"]:
     1% {{ visibility: visible; pointer-events: auto; }}
     100% {{ opacity: 1; visibility: visible; pointer-events: auto; }}
 }}
-@keyframes aiDisclaimerCardPop {{
-    0% {{ opacity: 0; transform: translateY(24px) scale(0.92); }}
-    60% {{ opacity: 1; transform: translateY(-4px) scale(1.015); }}
-    100% {{ opacity: 1; transform: translateY(0) scale(1); }}
+@keyframes aiDisclaimerCardCenterPop {{
+    0% {{ opacity: 0; transform: translate(-50%, calc(-50% + 22px)) scale(0.92); }}
+    60% {{ opacity: 1; transform: translate(-50%, calc(-50% - 4px)) scale(1.015); }}
+    100% {{ opacity: 1; transform: translate(-50%, -50%) scale(1); }}
 }}
 @keyframes aiPulseAge {{
     0%, 100% {{ box-shadow: 0 0 0 0 rgba(0, 223, 154, 0.45); }}
     50% {{ box-shadow: 0 0 0 8px rgba(0, 223, 154, 0); }}
 }}
+.st-key-language_toggle {{
+    z-index: 100001 !important;
+}}
 .st-key-disclaimer_backdrop {{
     position: fixed !important;
     inset: 0 !important;
     z-index: 99998 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 1.25rem !important;
     background: rgba(4, 13, 18, 0.82) !important;
     backdrop-filter: blur(10px) !important;
     opacity: 0;
@@ -2093,9 +2107,14 @@ if not st.session_state["disclaimer_dismissed"]:
     animation: aiDisclaimerFadeIn 0.45s ease-out {_disc_delay} forwards;
 }}
 .st-key-disclaimer_modal_card {{
-    position: relative !important;
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
     overflow: hidden !important;
-    width: min(100%, 560px) !important;
+    width: min(560px, 92vw) !important;
+    max-height: 90vh !important;
+    z-index: 99999 !important;
     background: linear-gradient(145deg, #071820 0%, #0d2733 55%, #071921 100%) !important;
     border: 1px solid rgba(0, 223, 154, 0.45) !important;
     border-radius: 22px !important;
@@ -2103,20 +2122,9 @@ if not st.session_state["disclaimer_dismissed"]:
     color: #e2e8f0 !important;
     box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.88), 0 0 40px rgba(0, 223, 154, 0.14) !important;
     opacity: 0;
-    animation: aiDisclaimerCardPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) {_disc_delay} forwards;
+    animation: aiDisclaimerCardCenterPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) {_disc_delay} forwards;
 }}
-.ai-disclaimer-silhouette {{
-    position: absolute;
-    right: -72px;
-    bottom: -58px;
-    width: 240px;
-    height: auto;
-    opacity: 0.11;
-    filter: grayscale(100%) brightness(1.85) contrast(1.1);
-    pointer-events: none;
-    user-select: none;
-    z-index: 0;
-}}
+{_unsika_before_css}
 .ai-disclaimer-body {{
     position: relative;
     z-index: 1;
@@ -2200,7 +2208,6 @@ if not st.session_state["disclaimer_dismissed"]:
         with st.container(key="disclaimer_modal_card"):
             st.markdown(
                 f"""
-{_sil_html}
 <div class="ai-disclaimer-body">
 <div class="ai-disclaimer-title">{tr("Alat Bantu Deteksi Dini Disgrafia & Disleksia")}</div>
 <div class="ai-disclaimer-sub">{tr("Berbasis Indikator Tulisan Tangan (EfficientNet-B0 & OpenCV)")}</div>
@@ -3551,6 +3558,7 @@ with st.container():
                 key="generate_multiple_processing",
             )
         scanner_placeholder = st.empty()
+        model_anim_placeholder = st.empty()
     batch_signature = (
         (
             tuple(
@@ -3583,6 +3591,16 @@ with st.container():
             keras_model = None
             scan_start_time = time.time()
             last_ui_update = [0.0]
+
+            _anim_file = os.path.join(APP_DIR, "model_system_animation.html")
+            if os.path.exists(_anim_file):
+                try:
+                    with open(_anim_file, "r", encoding="utf-8") as _af:
+                        _anim_html = _af.read()
+                    with model_anim_placeholder:
+                        components.html(_anim_html, height=690)
+                except Exception:
+                    pass
 
             if run_effnet and batch_mode == BATCH_FULL:
                 keras_model = load_keras_model()
@@ -3990,6 +4008,11 @@ with st.container():
                 is_done=True,
                 force=True,
             )
+
+            _anim_elapsed = time.time() - scan_start_time
+            if _anim_elapsed < 9.5 and os.path.exists(os.path.join(APP_DIR, "model_system_animation.html")):
+                time.sleep(max(0.0, 9.5 - _anim_elapsed))
+            model_anim_placeholder.empty()
 
             st.session_state["batch_analysis_result"] = {
                 "signature": batch_signature,
