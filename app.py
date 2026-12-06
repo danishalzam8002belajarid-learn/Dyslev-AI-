@@ -2390,10 +2390,8 @@ def analysis_intro_dialog():
         use_container_width=True,
     ):
         st.session_state["analysis_intro_seen"] = True
-        st.session_state["trigger_splash"] = True
-        st.session_state["page_refresh_seq"] = (
-            st.session_state.get("page_refresh_seq", 0) + 1
-        )
+        st.session_state["intro_model_anim_playing"] = True
+        st.session_state["intro_model_anim_start_ts"] = time.time()
         st.rerun()
 
 
@@ -2475,6 +2473,40 @@ if (
     ):
         analysis_intro_dialog()
     st.stop()
+
+if st.session_state.get("intro_model_anim_playing", False):
+    _intro_anim_path = os.path.join(APP_DIR, "model_system_animation.html")
+    if os.path.exists(_intro_anim_path):
+        _ic1, _ic2 = st.columns([4, 1])
+        with _ic1:
+            st.caption(
+                tr("Memuat Arsitektur Model System (EfficientNet-B0 + OpenCV)...")
+            )
+        with _ic2:
+            if st.button(
+                tr("Lewati Animasi →"),
+                key="skip_intro_model_anim",
+                use_container_width=True,
+            ):
+                st.session_state["intro_model_anim_playing"] = False
+                st.rerun()
+        with open(_intro_anim_path, "r", encoding="utf-8") as _iaf:
+            components.html(_iaf.read(), height=700, scrolling=False)
+        if hasattr(st, "fragment"):
+            @st.fragment(run_every=1)
+            def _auto_finish_intro_anim() -> None:
+                if (
+                    time.time()
+                    - st.session_state.get("intro_model_anim_start_ts", 0.0)
+                    >= 10.0
+                ):
+                    st.session_state["intro_model_anim_playing"] = False
+                    st.rerun(scope="app")
+
+            _auto_finish_intro_anim()
+        st.stop()
+    else:
+        st.session_state["intro_model_anim_playing"] = False
 
 # Mapping kelas EfficientNet (alfabetis sesuai train_and_convert.py)
 CLASS_NAMES = ["Disleksia", "Normal"]
