@@ -2474,39 +2474,244 @@ if (
         analysis_intro_dialog()
     st.stop()
 
-if st.session_state.get("intro_model_anim_playing", False):
-    _intro_anim_path = os.path.join(APP_DIR, "model_system_animation.html")
-    if os.path.exists(_intro_anim_path):
-        _ic1, _ic2 = st.columns([4, 1])
-        with _ic1:
-            st.caption(
-                tr("Memuat Arsitektur Model System (EfficientNet-B0 + OpenCV)...")
-            )
-        with _ic2:
-            if st.button(
-                tr("Lewati Animasi →"),
-                key="skip_intro_model_anim",
-                use_container_width=True,
-            ):
-                st.session_state["intro_model_anim_playing"] = False
-                st.rerun()
-        with open(_intro_anim_path, "r", encoding="utf-8") as _iaf:
-            components.html(_iaf.read(), height=700, scrolling=False)
-        if hasattr(st, "fragment"):
-            @st.fragment(run_every=1)
-            def _auto_finish_intro_anim() -> None:
-                if (
-                    time.time()
-                    - st.session_state.get("intro_model_anim_start_ts", 0.0)
-                    >= 10.0
-                ):
-                    st.session_state["intro_model_anim_playing"] = False
-                    st.rerun(scope="app")
+def render_fullscreen_model_animation(seq_id: int) -> None:
+    """Animasi full-screen native HTML/CSS (tanpa index.html/iframe) bertema Dyslev AI."""
+    st.markdown(
+        f"""
+<style>
+@keyframes msaOverlayStage_{seq_id} {{
+    0% {{ opacity: 0; visibility: visible; }}
+    6% {{ opacity: 1; visibility: visible; }}
+    88% {{ opacity: 1; visibility: visible; }}
+    100% {{ opacity: 0; visibility: hidden; pointer-events: none; }}
+}}
+@keyframes msaZoomRig_{seq_id} {{
+    0% {{ transform: scale(0.95) translateY(10px); opacity: 0; }}
+    8% {{ transform: scale(0.99) translateY(0); opacity: 1; }}
+    78% {{ transform: scale(1.03) translateY(-2px); opacity: 1; }}
+    100% {{ transform: scale(1.04) translateY(-4px); opacity: 0; }}
+}}
+@keyframes msaNodeGlow {{
+    0%, 100% {{ box-shadow: 0 0 0 0 rgba(0, 223, 154, 0.35); border-color: rgba(0, 223, 154, 0.45); }}
+    50% {{ box-shadow: 0 0 24px 2px rgba(0, 223, 154, 0.42); border-color: #00df9a; }}
+}}
+@keyframes msaLaser {{
+    0% {{ top: 8%; opacity: 0; }}
+    15% {{ opacity: 1; }}
+    85% {{ opacity: 1; }}
+    100% {{ top: 90%; opacity: 0; }}
+}}
+@keyframes msaBarFill_{seq_id} {{
+    0% {{ width: 0%; }}
+    100% {{ width: 100%; }}
+}}
+@keyframes msaStepReveal {{
+    0% {{ opacity: 0.25; transform: translateY(8px) scale(0.97); }}
+    100% {{ opacity: 1; transform: translateY(0) scale(1); }}
+}}
+@keyframes msaCreditPop {{
+    0% {{ opacity: 0; transform: translateY(12px) scale(0.95); }}
+    100% {{ opacity: 1; transform: translateY(0) scale(1); }}
+}}
+.msa-fullscreen-overlay.seq-{seq_id} {{
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background:
+        radial-gradient(circle at 50% 18%, rgba(0, 223, 154, 0.16) 0%, transparent 52%),
+        radial-gradient(circle at 20% 85%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+        linear-gradient(rgba(0, 223, 154, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 223, 154, 0.035) 1px, transparent 1px),
+        #040d12;
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+    backdrop-filter: blur(14px);
+    pointer-events: none;
+    animation: msaOverlayStage_{seq_id} 7.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}}
+.msa-shell {{
+    position: relative;
+    width: min(680px, 95vw);
+    background: linear-gradient(145deg, rgba(6, 20, 26, 0.94), rgba(10, 32, 42, 0.92));
+    border: 1px solid rgba(0, 223, 154, 0.38);
+    border-radius: 24px;
+    padding: 1.75rem 1.85rem 1.55rem;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), 0 0 42px rgba(0, 223, 154, 0.14);
+    overflow: hidden;
+    animation: msaZoomRig_{seq_id} 7.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}}
+.msa-top {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.15rem;
+}}
+.msa-badge {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(0, 223, 154, 0.14);
+    border: 1px solid rgba(0, 223, 154, 0.45);
+    color: #6ee7b7;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}}
+.msa-live-dot {{
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00df9a;
+    box-shadow: 0 0 10px #00df9a;
+}}
+.msa-brand {{
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}}
+.msa-node-top {{
+    position: relative;
+    margin: 0 auto 0.85rem;
+    width: min(320px, 100%);
+    padding: 0.75rem 1rem;
+    border-radius: 14px;
+    background: rgba(7, 26, 35, 0.9);
+    border: 1px solid rgba(0, 223, 154, 0.42);
+    text-align: center;
+    overflow: hidden;
+    animation: msaStepReveal 0.6s ease 0.2s both, msaNodeGlow 2.2s ease 0.4s infinite;
+}}
+.msa-laser {{
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00df9a, transparent);
+    box-shadow: 0 0 12px #00df9a;
+    animation: msaLaser 2.2s ease-in-out infinite;
+}}
+.msa-node-title {{
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #ffffff;
+}}
+.msa-node-sub {{
+    font-size: 0.74rem;
+    color: #94a3b8;
+    margin-top: 2px;
+}}
+.msa-connector {{
+    width: 2px;
+    height: 20px;
+    margin: 0 auto 0.65rem;
+    background: linear-gradient(180deg, #00df9a, #0ea5e9);
+    box-shadow: 0 0 10px rgba(0, 223, 154, 0.6);
+}}
+.msa-dual-grid {{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 0.85rem;
+}}
+.msa-branch {{
+    padding: 0.85rem 0.95rem;
+    border-radius: 14px;
+    background: rgba(8, 28, 38, 0.88);
+    border: 1px solid rgba(14, 165, 233, 0.42);
+    text-align: center;
+}}
+.msa-branch.b1 {{
+    border-color: rgba(0, 223, 154, 0.5);
+    animation: msaStepReveal 0.7s ease 1.4s both, msaNodeGlow 2.4s ease 1.6s infinite;
+}}
+.msa-branch.b2 {{
+    border-color: rgba(14, 165, 233, 0.5);
+    animation: msaStepReveal 0.7s ease 2.1s both;
+}}
+.msa-fusion {{
+    margin: 0 auto 1rem;
+    width: min(440px, 100%);
+    padding: 0.8rem 1.1rem;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(0, 223, 154, 0.16), rgba(14, 165, 233, 0.16));
+    border: 1px solid rgba(0, 223, 154, 0.55);
+    text-align: center;
+    animation: msaStepReveal 0.7s ease 3.3s both, msaNodeGlow 2.2s ease 3.6s infinite;
+}}
+.msa-progress-track {{
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.18);
+    overflow: hidden;
+    margin-bottom: 0.85rem;
+}}
+.msa-progress-fill {{
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #00df9a, #2dd4bf, #0ea5e9);
+    box-shadow: 0 0 12px rgba(0, 223, 154, 0.7);
+    animation: msaBarFill_{seq_id} 6.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}}
+.msa-footer-credit {{
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6ee7b7;
+    animation: msaCreditPop 0.7s ease 4.5s both;
+}}
+</style>
+<div class="msa-fullscreen-overlay seq-{seq_id}">
+<div class="msa-shell">
+<div class="msa-top">
+<div class="msa-badge"><span class="msa-live-dot"></span><span>Model System Pipeline</span></div>
+<div class="msa-brand">Dyslev AI &bull; UNSIKA</div>
+</div>
+<div class="msa-node-top">
+<div class="msa-laser"></div>
+<div class="msa-node-title">{tr("Input Tulisan Tangan (Usia 4–7 Tahun)")}</div>
+<div class="msa-node-sub">Adaptive Ratio Split &bull; Auto Line Removal &bull; 224&times;224</div>
+</div>
+<div class="msa-connector"></div>
+<div class="msa-dual-grid">
+<div class="msa-branch b1">
+<div class="msa-node-title">EfficientNet-B0 (TFLite)</div>
+<div class="msa-node-sub">Deep Feature Extraction &bull; Grad-CAM XAI</div>
+</div>
+<div class="msa-branch b2">
+<div class="msa-node-title">OpenCV Vision Engine</div>
+<div class="msa-node-sub">Component Crop &bull; Line Irregularity</div>
+</div>
+</div>
+<div class="msa-connector"></div>
+<div class="msa-fusion">
+<div class="msa-node-title">{tr("Hybrid Score Fusion (70% + 30%)")}</div>
+<div class="msa-node-sub">Temperature Scaling Calibration (T = 2.8) &bull; Final Decision</div>
+</div>
+<div class="msa-progress-track"><div class="msa-progress-fill"></div></div>
+<div class="msa-footer-credit">Created By Anova Outlier 4 &mdash; Program Studi Statistika UNSIKA</div>
+</div>
+</div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-            _auto_finish_intro_anim()
-        st.stop()
-    else:
-        st.session_state["intro_model_anim_playing"] = False
+
+if st.session_state.pop("intro_model_anim_playing", False):
+    _seq = st.session_state.get("page_refresh_seq", 0) + 1
+    st.session_state["page_refresh_seq"] = _seq
+    render_fullscreen_model_animation(_seq)
 
 # Mapping kelas EfficientNet (alfabetis sesuai train_and_convert.py)
 CLASS_NAMES = ["Disleksia", "Normal"]
@@ -4040,10 +4245,8 @@ with st.container():
                 "tiles": tiles,
                 "grid_png": None,
             }
-            if os.path.exists(os.path.join(APP_DIR, "model_system_animation.html")):
-                st.session_state["model_anim_playing"] = True
-                st.session_state["model_anim_start_ts"] = time.time()
-                st.rerun()
+            st.session_state["model_anim_playing"] = True
+            st.rerun()
 
     def get_or_build_combined_grid_png(result_dict: dict[str, Any]) -> bytes | None:
         if result_dict.get("grid_png") is not None:
@@ -4086,29 +4289,11 @@ with st.container():
         batch_files
         and batch_result
         and batch_result["signature"] == batch_signature
-        and st.session_state.get("model_anim_playing", False)
+        and st.session_state.pop("model_anim_playing", False)
     ):
-        _anim_path = os.path.join(APP_DIR, "model_system_animation.html")
-        if os.path.exists(_anim_path):
-            _ac1, _ac2 = st.columns([4, 1])
-            with _ac1:
-                st.caption(tr("Memvisualisasikan alur pemrosesan Model System (EfficientNet-B0 + OpenCV)..."))
-            with _ac2:
-                if st.button(tr("Lewati Animasi →"), key="skip_model_sys_anim", use_container_width=True):
-                    st.session_state["model_anim_playing"] = False
-                    st.rerun()
-            with open(_anim_path, "r", encoding="utf-8") as _af:
-                components.html(_af.read(), height=700, scrolling=False)
-            if hasattr(st, "fragment"):
-                @st.fragment(run_every=1)
-                def _auto_finish_model_anim() -> None:
-                    if time.time() - st.session_state.get("model_anim_start_ts", 0.0) >= 10.0:
-                        st.session_state["model_anim_playing"] = False
-                        st.rerun(scope="app")
-                _auto_finish_model_anim()
-            st.stop()
-        else:
-            st.session_state["model_anim_playing"] = False
+        _seq_res = st.session_state.get("page_refresh_seq", 0) + 1
+        st.session_state["page_refresh_seq"] = _seq_res
+        render_fullscreen_model_animation(_seq_res)
 
     if batch_files and batch_result and batch_result["signature"] == batch_signature:
         show_batch_comparison = len(batch_files) > 1
