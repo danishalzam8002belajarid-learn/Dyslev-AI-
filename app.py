@@ -2475,43 +2475,65 @@ if (
     st.stop()
 
 def render_fullscreen_model_animation(seq_id: int) -> None:
-    """Animasi full-screen native HTML/CSS (tanpa index.html/iframe) bertema Dyslev AI."""
+    """Animasi full-screen native HTML/CSS: bagan pipeline memanjang ke bawah dengan auto-scroll + aliran pipa, lalu reveal Created By Anova Outlier 4."""
     st.markdown(
         f"""
 <style>
 @keyframes msaOverlayStage_{seq_id} {{
     0% {{ opacity: 0; visibility: visible; }}
-    6% {{ opacity: 1; visibility: visible; }}
-    88% {{ opacity: 1; visibility: visible; }}
+    5% {{ opacity: 1; visibility: visible; }}
+    92% {{ opacity: 1; visibility: visible; }}
     100% {{ opacity: 0; visibility: hidden; pointer-events: none; }}
 }}
-@keyframes msaZoomRig_{seq_id} {{
-    0% {{ transform: scale(0.95) translateY(10px); opacity: 0; }}
-    8% {{ transform: scale(0.99) translateY(0); opacity: 1; }}
-    78% {{ transform: scale(1.03) translateY(-2px); opacity: 1; }}
-    100% {{ transform: scale(1.04) translateY(-4px); opacity: 0; }}
+@keyframes msaPipelineStage_{seq_id} {{
+    0% {{ opacity: 0; transform: scale(0.96); }}
+    6% {{ opacity: 1; transform: scale(1); }}
+    68% {{ opacity: 1; transform: scale(1); }}
+    75% {{ opacity: 0; transform: scale(0.97) translateY(-16px); }}
+    100% {{ opacity: 0; visibility: hidden; }}
 }}
-@keyframes msaNodeGlow {{
-    0%, 100% {{ box-shadow: 0 0 0 0 rgba(0, 223, 154, 0.35); border-color: rgba(0, 223, 154, 0.45); }}
-    50% {{ box-shadow: 0 0 24px 2px rgba(0, 223, 154, 0.42); border-color: #00df9a; }}
+@keyframes msaAutoScroll_{seq_id} {{
+    0%, 10% {{ transform: translateY(0px); }}
+    32% {{ transform: translateY(-110px); }}
+    56% {{ transform: translateY(-235px); }}
+    76%, 100% {{ transform: translateY(-320px); }}
 }}
-@keyframes msaLaser {{
-    0% {{ top: 8%; opacity: 0; }}
-    15% {{ opacity: 1; }}
+@keyframes msaPipePulseDown {{
+    0% {{ top: -28px; opacity: 0; }}
+    20% {{ opacity: 1; }}
     85% {{ opacity: 1; }}
-    100% {{ top: 90%; opacity: 0; }}
+    100% {{ top: 100%; opacity: 0; }}
+}}
+@keyframes msaPipePulseHorizL {{
+    0% {{ right: 0%; opacity: 0; }}
+    25% {{ opacity: 1; }}
+    100% {{ right: 100%; opacity: 0; }}
+}}
+@keyframes msaPipePulseHorizR {{
+    0% {{ left: 0%; opacity: 0; }}
+    25% {{ opacity: 1; }}
+    100% {{ left: 100%; opacity: 0; }}
+}}
+@keyframes msaNodeActivate {{
+    0% {{ border-color: rgba(148, 163, 184, 0.25); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }}
+    35%, 75% {{ border-color: #00df9a; box-shadow: 0 0 28px rgba(0, 223, 154, 0.34), inset 0 0 18px rgba(0, 223, 154, 0.08); }}
+    100% {{ border-color: rgba(0, 223, 154, 0.52); box-shadow: 0 0 14px rgba(0, 223, 154, 0.16); }}
 }}
 @keyframes msaBarFill_{seq_id} {{
     0% {{ width: 0%; }}
+    74% {{ width: 100%; }}
     100% {{ width: 100%; }}
 }}
-@keyframes msaStepReveal {{
-    0% {{ opacity: 0.25; transform: translateY(8px) scale(0.97); }}
-    100% {{ opacity: 1; transform: translateY(0) scale(1); }}
+@keyframes msaCreditsStage_{seq_id} {{
+    0%, 73% {{ opacity: 0; transform: scale(0.92) translateY(18px); }}
+    80% {{ opacity: 1; transform: scale(1) translateY(0); }}
+    93% {{ opacity: 1; transform: scale(1.02) translateY(0); }}
+    100% {{ opacity: 0; transform: scale(1.04) translateY(-6px); }}
 }}
-@keyframes msaCreditPop {{
-    0% {{ opacity: 0; transform: translateY(12px) scale(0.95); }}
-    100% {{ opacity: 1; transform: translateY(0) scale(1); }}
+@keyframes msaCreditDivider_{seq_id} {{
+    0%, 76% {{ width: 0; opacity: 0; }}
+    85% {{ width: 210px; opacity: 1; }}
+    100% {{ width: 210px; opacity: 1; }}
 }}
 .msa-fullscreen-overlay.seq-{seq_id} {{
     position: fixed;
@@ -2530,24 +2552,24 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px, 100% 100%;
     backdrop-filter: blur(14px);
     pointer-events: none;
-    animation: msaOverlayStage_{seq_id} 7.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: msaOverlayStage_{seq_id} 9.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }}
 .msa-shell {{
     position: relative;
     width: min(680px, 95vw);
-    background: linear-gradient(145deg, rgba(6, 20, 26, 0.94), rgba(10, 32, 42, 0.92));
+    background: linear-gradient(145deg, rgba(6, 20, 26, 0.95), rgba(10, 32, 42, 0.93));
     border: 1px solid rgba(0, 223, 154, 0.38);
     border-radius: 24px;
-    padding: 1.75rem 1.85rem 1.55rem;
-    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), 0 0 42px rgba(0, 223, 154, 0.14);
+    padding: 1.45rem 1.7rem 1.35rem;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.82), 0 0 42px rgba(0, 223, 154, 0.14);
     overflow: hidden;
-    animation: msaZoomRig_{seq_id} 7.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: msaPipelineStage_{seq_id} 9.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }}
 .msa-top {{
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 1.15rem;
+    margin-bottom: 0.9rem;
 }}
 .msa-badge {{
     display: inline-flex;
@@ -2577,82 +2599,135 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }}
-.msa-node-top {{
+.msa-viewport {{
     position: relative;
-    margin: 0 auto 0.85rem;
-    width: min(320px, 100%);
-    padding: 0.75rem 1rem;
-    border-radius: 14px;
-    background: rgba(7, 26, 35, 0.9);
-    border: 1px solid rgba(0, 223, 154, 0.42);
-    text-align: center;
+    height: 410px;
     overflow: hidden;
-    animation: msaStepReveal 0.6s ease 0.2s both, msaNodeGlow 2.2s ease 0.4s infinite;
+    border-radius: 16px;
+    padding: 8px 6px;
+    mask-image: linear-gradient(180deg, transparent 0%, black 7%, black 91%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 7%, black 91%, transparent 100%);
 }}
-.msa-laser {{
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #00df9a, transparent);
-    box-shadow: 0 0 12px #00df9a;
-    animation: msaLaser 2.2s ease-in-out infinite;
+.msa-scroll-track {{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0 48px;
+    animation: msaAutoScroll_{seq_id} 9.6s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+}}
+.msa-node {{
+    position: relative;
+    width: min(440px, 96%);
+    padding: 0.9rem 1.15rem;
+    border-radius: 16px;
+    background: rgba(7, 26, 35, 0.94);
+    border: 1.5px solid rgba(148, 163, 184, 0.28);
+    text-align: center;
+}}
+.msa-node.s1 {{ animation: msaNodeActivate 2.2s ease 0.2s forwards; }}
+.msa-node.s2 {{ animation: msaNodeActivate 2.2s ease 1.4s forwards; }}
+.msa-node.s4 {{
+    background: linear-gradient(90deg, rgba(0, 223, 154, 0.14), rgba(14, 165, 233, 0.14));
+    animation: msaNodeActivate 2.2s ease 4.2s forwards;
+}}
+.msa-node.s5 {{
+    background: linear-gradient(90deg, rgba(6, 78, 59, 0.55), rgba(7, 89, 133, 0.45));
+    animation: msaNodeActivate 2.2s ease 5.4s forwards;
+}}
+.msa-step-tag {{
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #00df9a;
+    margin-bottom: 3px;
 }}
 .msa-node-title {{
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     font-weight: 800;
     color: #ffffff;
 }}
 .msa-node-sub {{
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     color: #94a3b8;
-    margin-top: 2px;
+    margin-top: 3px;
 }}
-.msa-connector {{
-    width: 2px;
-    height: 20px;
-    margin: 0 auto 0.65rem;
-    background: linear-gradient(180deg, #00df9a, #0ea5e9);
-    box-shadow: 0 0 10px rgba(0, 223, 154, 0.6);
+/* Pipa vertikal dengan aliran paket data menyala */
+.msa-pipe-v {{
+    position: relative;
+    width: 6px;
+    height: 44px;
+    background: rgba(148, 163, 184, 0.16);
+    border-left: 1px solid rgba(0, 223, 154, 0.28);
+    border-right: 1px solid rgba(0, 223, 154, 0.28);
+    overflow: hidden;
+}}
+.msa-pipe-v::after {{
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 24px;
+    background: linear-gradient(180deg, transparent, #00df9a, #38bdf8);
+    box-shadow: 0 0 12px #00df9a;
+    animation: msaPipePulseDown 1.15s linear infinite;
+}}
+/* Pipa cabang T ke Dual Engine */
+.msa-fork-bar {{
+    position: relative;
+    width: 56%;
+    height: 6px;
+    background: rgba(148, 163, 184, 0.16);
+    border-top: 1px solid rgba(0, 223, 154, 0.28);
+    border-bottom: 1px solid rgba(0, 223, 154, 0.28);
+    overflow: hidden;
+}}
+.msa-fork-bar::before {{
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 34%;
+    background: linear-gradient(270deg, transparent, #00df9a);
+    animation: msaPipePulseHorizL 1.25s linear infinite;
+}}
+.msa-fork-bar::after {{
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 34%;
+    background: linear-gradient(90deg, transparent, #38bdf8);
+    animation: msaPipePulseHorizR 1.25s linear infinite;
+}}
+.msa-dual-pipes {{
+    width: 56%;
+    display: flex;
+    justify-content: space-between;
 }}
 .msa-dual-grid {{
+    width: min(580px, 98%);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 0.85rem;
+    gap: 14px;
 }}
 .msa-branch {{
-    padding: 0.85rem 0.95rem;
-    border-radius: 14px;
-    background: rgba(8, 28, 38, 0.88);
-    border: 1px solid rgba(14, 165, 233, 0.42);
+    padding: 0.9rem 0.95rem;
+    border-radius: 16px;
+    background: rgba(8, 28, 38, 0.92);
+    border: 1.5px solid rgba(148, 163, 184, 0.28);
     text-align: center;
 }}
-.msa-branch.b1 {{
-    border-color: rgba(0, 223, 154, 0.5);
-    animation: msaStepReveal 0.7s ease 1.4s both, msaNodeGlow 2.4s ease 1.6s infinite;
-}}
-.msa-branch.b2 {{
-    border-color: rgba(14, 165, 233, 0.5);
-    animation: msaStepReveal 0.7s ease 2.1s both;
-}}
-.msa-fusion {{
-    margin: 0 auto 1rem;
-    width: min(440px, 100%);
-    padding: 0.8rem 1.1rem;
-    border-radius: 14px;
-    background: linear-gradient(90deg, rgba(0, 223, 154, 0.16), rgba(14, 165, 233, 0.16));
-    border: 1px solid rgba(0, 223, 154, 0.55);
-    text-align: center;
-    animation: msaStepReveal 0.7s ease 3.3s both, msaNodeGlow 2.2s ease 3.6s infinite;
-}}
+.msa-branch.b1 {{ animation: msaNodeActivate 2.2s ease 2.6s forwards; }}
+.msa-branch.b2 {{ animation: msaNodeActivate 2.2s ease 3.0s forwards; }}
 .msa-progress-track {{
     width: 100%;
     height: 5px;
     border-radius: 999px;
     background: rgba(148, 163, 184, 0.18);
     overflow: hidden;
-    margin-bottom: 0.85rem;
+    margin-top: 0.85rem;
 }}
 .msa-progress-fill {{
     height: 100%;
@@ -2660,16 +2735,54 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
     border-radius: 999px;
     background: linear-gradient(90deg, #00df9a, #2dd4bf, #0ea5e9);
     box-shadow: 0 0 12px rgba(0, 223, 154, 0.7);
-    animation: msaBarFill_{seq_id} 6.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: msaBarFill_{seq_id} 9.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }}
-.msa-footer-credit {{
+/* Dedicated post-animation Created By reveal */
+.msa-credits-stage {{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    font-size: 0.78rem;
+    padding: 2rem;
+    pointer-events: none;
+    animation: msaCreditsStage_{seq_id} 9.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}}
+.msa-credit-kicker {{
+    font-size: 0.88rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 0.55rem;
+}}
+.msa-credit-team {{
+    font-size: clamp(2rem, 5vw, 3.1rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #ffffff 0%, #8fffe0 38%, #00df9a 65%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 26px rgba(0, 223, 154, 0.4));
+    margin-bottom: 0.7rem;
+}}
+.msa-credit-line {{
+    height: 3px;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #00df9a, #38bdf8, transparent);
+    box-shadow: 0 0 14px rgba(0, 223, 154, 0.8);
+    margin: 0 auto 0.75rem;
+    animation: msaCreditDivider_{seq_id} 9.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}}
+.msa-credit-uni {{
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
     color: #6ee7b7;
-    animation: msaCreditPop 0.7s ease 4.5s both;
 }}
 </style>
 <div class="msa-fullscreen-overlay seq-{seq_id}">
@@ -2678,29 +2791,63 @@ def render_fullscreen_model_animation(seq_id: int) -> None:
 <div class="msa-badge"><span class="msa-live-dot"></span><span>Model System Pipeline</span></div>
 <div class="msa-brand">Dyslev AI &bull; UNSIKA</div>
 </div>
-<div class="msa-node-top">
-<div class="msa-laser"></div>
+<div class="msa-viewport">
+<div class="msa-scroll-track">
+<div class="msa-node s1">
+<div class="msa-step-tag">Stage 01 &bull; Input</div>
 <div class="msa-node-title">{tr("Input Tulisan Tangan (Usia 4–7 Tahun)")}</div>
-<div class="msa-node-sub">Adaptive Ratio Split &bull; Auto Line Removal &bull; 224&times;224</div>
+<div class="msa-node-sub">Whole-Page Handwriting Image &bull; Contrast Enhancement</div>
 </div>
-<div class="msa-connector"></div>
+<div class="msa-pipe-v"></div>
+<div class="msa-node s2">
+<div class="msa-step-tag">Stage 02 &bull; Preprocessing</div>
+<div class="msa-node-title">{tr("Auto Line Removal & Adaptive Ratio Split")}</div>
+<div class="msa-node-sub">OpenCV Morphological Cleaning &bull; Nearest 1:1 Square Resize</div>
+</div>
+<div class="msa-pipe-v"></div>
+<div class="msa-fork-bar"></div>
+<div class="msa-dual-pipes">
+<div class="msa-pipe-v" style="height:30px;"></div>
+<div class="msa-pipe-v" style="height:30px;"></div>
+</div>
 <div class="msa-dual-grid">
 <div class="msa-branch b1">
+<div class="msa-step-tag">Stage 03A</div>
 <div class="msa-node-title">EfficientNet-B0 (TFLite)</div>
-<div class="msa-node-sub">Deep Feature Extraction &bull; Grad-CAM XAI</div>
+<div class="msa-node-sub">Deep Visual Features &bull; Grad-CAM XAI</div>
 </div>
 <div class="msa-branch b2">
+<div class="msa-step-tag">Stage 03B</div>
 <div class="msa-node-title">OpenCV Vision Engine</div>
 <div class="msa-node-sub">Component Crop &bull; Line Irregularity</div>
 </div>
 </div>
-<div class="msa-connector"></div>
-<div class="msa-fusion">
+<div class="msa-dual-pipes">
+<div class="msa-pipe-v" style="height:30px;"></div>
+<div class="msa-pipe-v" style="height:30px;"></div>
+</div>
+<div class="msa-fork-bar"></div>
+<div class="msa-pipe-v"></div>
+<div class="msa-node s4">
+<div class="msa-step-tag">Stage 04 &bull; Hybrid Engine</div>
 <div class="msa-node-title">{tr("Hybrid Score Fusion (70% + 30%)")}</div>
-<div class="msa-node-sub">Temperature Scaling Calibration (T = 2.8) &bull; Final Decision</div>
+<div class="msa-node-sub">Temperature Scaling Calibration (T = 2.8)</div>
+</div>
+<div class="msa-pipe-v"></div>
+<div class="msa-node s5">
+<div class="msa-step-tag">Stage 05 &bull; Output</div>
+<div class="msa-node-title">{tr("Kesimpulan Akhir & Visualisasi Laporan")}</div>
+<div class="msa-node-sub">Calibrated Confidence &bull; Grad-CAM &bull; Ready to Export</div>
+</div>
+</div>
 </div>
 <div class="msa-progress-track"><div class="msa-progress-fill"></div></div>
-<div class="msa-footer-credit">Created By Anova Outlier 4 &mdash; Program Studi Statistika UNSIKA</div>
+</div>
+<div class="msa-credits-stage">
+<div class="msa-credit-kicker">Created By</div>
+<div class="msa-credit-team">Anova Outlier 4</div>
+<div class="msa-credit-line"></div>
+<div class="msa-credit-uni">Program Studi Statistika &bull; Universitas Singaperbangsa Karawang</div>
 </div>
 </div>
         """,
